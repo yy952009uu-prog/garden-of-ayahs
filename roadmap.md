@@ -100,3 +100,10 @@
 
 ## Current request — 2026-12-28
 - [ ] إصلاح فهم أسئلة الوفاة والمقتل وجلب اقتباسات مباشرة بسياقها وعرض تفاصيل موثقة.
+
+
+## Current request — Quran Details and verse interpretation
+- [x] Preserve and organize the uploaded Quran Details book into 114 surahs, stories and tables.
+- [x] Answer from the uploaded book with source citations while retaining existing answers.
+- [x] Resolve named, numbered or quoted verses and retrieve the existing written-Quran tafsir sources.
+- [x] Run targeted answer tests and read the platform compile result; no broad browser audit.

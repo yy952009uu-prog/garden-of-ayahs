@@ -13,6 +13,7 @@ import videoAsset from "@/assets/video/illuminated-book-v2.mp4.asset.json";
 import { questionLanguage } from "@/quran/lib/language";
 import { localizeReference } from "@/quran/lib/localized-content";
 import { BetaNotice } from "@/quran/components/beta-notice";
+import { DETAILS_URL } from "@/quran/lib/quran-details";
 import addedSources from "@/quran/data/qa-sources.json";
 
 /** Splits the answer at its headings, so each part is shown as its own titled section. */
@@ -103,6 +104,7 @@ export default function IlluminatedBook() {
         <summary className="cursor-pointer font-semibold text-primary">{pick("مكتبة الكتاب المضيء ومصادره عبر الإنترنت", "Illuminated Book library and online sources")}</summary>
         <p className="mt-3 text-sm leading-7 text-muted-foreground">{pick("اتصل بالإنترنت للوصول إلى الكتب. الإجابة تعرض النصوص التي أمكن الوصول إليها، وليست فتوى. القرآن والتفسير الميسر والأربعون النووية مرفقة بالتطبيق.", "Connect to the internet to access the books. Answers quote the texts successfully retrieved and are not fatwas. Quran, Muyassar and Forty Nawawi are included in the app.")}</p>
         <ul className="mt-3 list-inside list-disc space-y-1 text-sm leading-7">
+          <li><a href={DETAILS_URL} target="_blank" rel="noopener noreferrer" className="underline">{pick("تفاصيل القرآن — السور الـ114 وقصص القرآن وإحصاءاته (الكتاب المرفق)", "Quran Details — 114 surahs, stories and statistics (uploaded book)")}</a></li>
           {addedSources.map(book => <li key={book.title}>{book.title} — {book.count.toLocaleString(locale)} {pick("سؤال ومقطع", "questions and passages")}</li>)}
           {REFERENCE_BOOKS.map(book => <li key={book.id}>{book.title}</li>)}
           {ONLINE_HADITH_BOOKS.map(book => <li key={book.id}>{book.title}{book.graded ? pick(" — الأحاديث الصحيحة والحسنة", " — sahih and hasan hadiths") : ""}</li>)}
@@ -110,12 +112,13 @@ export default function IlluminatedBook() {
         </ul>
         <p className="mt-3 text-sm leading-7 text-muted-foreground">{pick("النصوص المضافة متاحة داخل التطبيق. بعض نصوص الموسوعات مقروءة آليًا وقد تحتوي أخطاء في الأسماء والأرقام؛ تُراجع في الأصل، ولا تُعد الإجابة فتوى أو تصحيحًا للنص.", "Added texts are included in the app. Some encyclopedia texts were machine-read and may contain name or number errors; consult the original. Answers are not fatwas or corrections of the source text.")}</p>
       </details>
+      <p className="mt-3 text-sm leading-7 text-muted-foreground">{pick("مثال للتفسير: تفسير الآية 255 من سورة البقرة، أو تفسير البقرة 2:255، أو اكتب نص الآية بين علامتي اقتباس. تُعرض نصوص التفاسير نفسها مع مراجعها، ويلزم الإنترنت لتحميلها.", "For tafsir: explain Al-Baqara 2:255, or quote the verse. Original tafsir texts are shown with sources; internet is needed to load them.")}</p>
       {showAnswer ? (
         <div className="flex-1 py-7">
           <p className="mb-2 text-sm text-muted-foreground">{tr("سؤالك")}</p>
           <h2 dir="auto" className="mb-8 break-words text-xl font-semibold leading-9">{submitted}</h2>
           {!answer ? <p role="status" className="flex items-center gap-2 py-10 text-base font-semibold text-primary"><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />{tr("جاري إعداد الإجابة…")}</p> : <>
-          {answer.offline && <p role="note" data-testid="illuminated-offline-note" dir={uiDir} className="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm leading-7 text-muted-foreground">{tr("ملاحظة: لا يوجد اتصال بالإنترنت الآن، فالإجابة من القرآن الكريم والتفسير الميسر والأحاديث المحفوظة في التطبيق فقط. اتصل بالإنترنت لتظهر شروح السعدي والقرطبي وابن كثير.")}</p>}
+          {answer.offline && <p role="note" data-testid="illuminated-offline-note" dir={uiDir} className="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm leading-7 text-muted-foreground">{tr("ملاحظة: لا يوجد اتصال بالإنترنت الآن، فالإجابة من النصوص المتاحة داخل التطبيق، ومنها القرآن الكريم وكتاب تفاصيل القرآن والتفسير الميسر والأحاديث المحفوظة. اتصل بالإنترنت لتظهر شروح السعدي والقرطبي وابن كثير.")}</p>}
           {(() => {
             const sections = answerSections(answer.answer);
             const prose = "prose prose-lg max-w-none break-words text-foreground prose-p:leading-9 prose-a:text-primary prose-blockquote:text-muted-foreground";

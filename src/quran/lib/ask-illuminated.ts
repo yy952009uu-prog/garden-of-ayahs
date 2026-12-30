@@ -8,6 +8,8 @@ import { pickTafsir } from "./tafsir-online";
 import { asksAboutDeath, DEATH_WORDS, hasAnswerCue, understandQuestion, type QuestionKind } from "./illuminated-question";
 import { answerFromBank, correctSpelling, loadBank } from "./qa-bank";
 import { findHistoryPassages, loadHistoryChapters, readHistoryChapter, type HistoryBook, type HistoryChapter, HISTORY_BOOKS } from "./history-books";
+import { answerDetails, loadDetailsBook, DETAILS_URL } from "./quran-details";
+import { tafsirTarget, answerTafsir } from "./illuminated-tafsir";
 export type CorpusEntry = { id: string; label: string; text: string };
 
 export type IlluminatedAnswer =
@@ -497,6 +499,10 @@ export function booksFor(kind: QuestionKind) {
 
 /** Resolve citations only to the same editions used to retrieve their text. */
 export function referenceUrl(id: string): string | undefined {
+  if (id.startsWith("details:")) return DETAILS_URL;
+  const localized = /^tafsir:([^:]+):(\d+):(\d+)$/.exec(id);
+  if (localized) return `${TAFSIR_MIRRORS[0]}/${localized[1]}/${localized[2]}/${localized[3]}.json`;
+  if (id.startsWith("muyassar:")) return `${TAFSIR_MIRRORS[0]}/ar-tafsir-muyassar/${id.split(":")[1]}/${id.split(":")[2]}.json`;
   const verse = /^q(\d+):(\d+)$/.exec(id);
   if (verse) return `${import.meta.env.BASE_URL}data/quran/quran-uthmani/${verse[1]}.json`;
   const tafsir = /^([^:]+):(\d+):(\d+)$/.exec(id);
@@ -790,6 +796,16 @@ export async function askIlluminated(question: string, language: AppLanguage = q
   const typed = question.trim();
   if (typed.length < 3) {
     return { ok: false, error: "اكتب سؤالًا من ثلاثة أحرف على الأقل." };
+  }
+  const target = tafsirTarget(typed);
+  if (target || /(?:تفسير|فسر|اشرح|معنى|شرح|tafsir|explain)/i.test(typed)) {
+    const index = await loadIndex().catch(() => null);
+    const resolved = tafsirTarget(typed, index?.quran.map(item => item.entry) ?? []);
+    if (resolved) return answerTafsir(typed, resolved, index?.quran.map(item => item.entry) ?? [], language);
+  }
+  if (language === "ar") {
+    const details = await loadDetailsBook().then(book => answerDetails(typed, book)).catch(() => null);
+    if (details) return details;
   }
   // Counts of the Quran itself (verses, letters, surahs...) are facts no verse states: answer them directly.
   const fact = quranFacts(typed);
