@@ -273,9 +273,9 @@ def parse_history(path, digits_path, source):
     passages(source, section, title, paragraphs)
 
 def keywords(entries, most=40):
-    """The telling words of each prose passage, so a question finds it by more than its heading."""
+    """Index answer text too, including facts absent from the stored question."""
     import math
-    bags = {i: collections.Counter(w for w in normalize(a).split(" ") if len(w) > 2 and not re.search(r"\d", w)) for i, (s, _, _, a) in enumerate(entries) if s in PROSE}
+    bags = {i: collections.Counter(w for w in normalize(a).split(" ") if len(w) > 2 and not re.search(r"\d", w)) for i, (_, _, _, a) in enumerate(entries)}
     spread = collections.Counter(w for bag in bags.values() for w in bag)
     out = []
     for i in range(len(entries)):

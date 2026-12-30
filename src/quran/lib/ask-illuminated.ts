@@ -5,7 +5,7 @@ import { TOPICS } from "./illuminated-topics";
 import { quranFacts } from "./quran-facts";
 import { mirrorsOf } from "./mirror";
 import { pickTafsir } from "./tafsir-online";
-import { asksAboutDeath, DEATH_WORDS, hasAnswerCue, understandQuestion, type QuestionKind } from "./illuminated-question";
+import { asksAboutDeath, DEATH_WORDS, hasAnswerCue, retrievalWording, understandQuestion, type QuestionKind } from "./illuminated-question";
 import { answerFromBank, correctSpelling, loadBank } from "./qa-bank";
 import { findHistoryPassages, loadHistoryChapters, readHistoryChapter, type HistoryBook, type HistoryChapter, HISTORY_BOOKS } from "./history-books";
 import { answerDetails, loadDetailsBook, DETAILS_URL } from "./quran-details";
@@ -57,7 +57,7 @@ export function stem(token: string): string {
 
 /** Stemmed words separated and surrounded by spaces, so a whole word or a word start can be matched. */
 export function wordsOf(norm: string): string {
-  return ` ${norm.split(" ").map(stem).join(" ")} `;
+  return ` ${retrievalWording(norm).split(" ").map(stem).join(" ")} `;
 }
 
 /** Drops long vowels so that different forms of one root (الصبر / الصابرين) meet. */
@@ -98,7 +98,7 @@ export function buildQueryTerms(question: string): QueryTerm[] {
       if (related) for (const word of topic.ar) if (word !== base) add(word, 0.5, false);
     }
   };
-  const tokens = understandQuestion(normalizeArabic(question)).search.split(" ").filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
+  const tokens = retrievalWording(understandQuestion(normalizeArabic(question)).search).split(" ").filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
   for (const token of tokens) {
     const base = stem(token);
     if (base.length < 2 || STOP_WORDS.has(base)) continue;

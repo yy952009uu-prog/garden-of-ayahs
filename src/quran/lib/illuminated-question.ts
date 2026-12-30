@@ -70,6 +70,29 @@ const DIALECT: Record<string, string> = {
   صح: "صحيح", غلط: "خطا", كويس: "حسن", منيح: "حسن", مليح: "حسن",
 };
 const SPOKEN = new Set(Object.keys(DIALECT));
+/** Conservative equivalences for retrieval, not broad topics or generated answers. */
+const EQUIVALENTS: [RegExp, string][] = [
+  [/\b$^/g, ""],
+  [/(?:^| )(?:بتتكلم|بتتحدث|تتكلم|تتحدث|تدور) عن(?= |$)/g, " موضوعات "],
+  [/(?:^| )(?:ايه|ما) (?:المقصود|معني|معناه)(?: ب)?(?= |$)/g, " معني "],
+  [/(?:^| )(?:اتسمت|سميت|تسمي|يسمي|تسمى)(?= |$)/g, " تسمي "],
+  [/(?:^| )(?:ليه|لماذا) (?:نزلت|انزلت)(?= |$)/g, " سبب نزول "],
+  [/(?:^| )(?:نزلت|انزلت) (?:ليه|لماذا)(?= |$)/g, " سبب نزول "],
+  [/(?:^| )(?:فيها|فيه) (?:كام|كم|قديش|شحال)(?= |$)/g, " عدد "],
+  [/(?:^| )(?:عايز|عاوز|بدي|ابغي|بغيت|اريد) (?:اعرف|افهم)(?= |$)/g, " "],
+];
+const SAME_WORD: Record<string, string> = {
+  اياتها: "ايات", كلماتها: "كلمات", حروفها: "حروف", اسماوها: "اسماء",
+  بتتكلم: "موضوعات", مواضيع: "موضوعات", محاور: "موضوعات", موضوعها: "موضوعات",
+  اتسمت: "تسمي", سميت: "تسمي", تسميه: "تسمي", اسمها: "اسم",
+  بيفطر: "يفطر", بتفطر: "يفطر", بيفطرش: "يفطر", يتصدق: "صدقه",
+  الصلااه: "صلاه", صلااه: "صلاه",
+};
+export function retrievalWording(normalized: string): string {
+  let text = normalized;
+  for (const [pattern, replacement] of EQUIVALENTS) text = text.replace(pattern, replacement);
+  return text.split(/\s+/).map(word => SAME_WORD[word] ?? DIALECT[word] ?? word).join(" ").trim();
+}
 /** True for an everyday word the app already understands, so it is not taken for a slip of the keyboard. */
 export function isSpokenWord(normalized: string): boolean {
   return SPOKEN.has(normalized);

@@ -1,5 +1,6 @@
 import { normalizeArabic, searchCorpus, indexEntry, type CorpusEntry, type IlluminatedAnswer } from './ask-illuminated';
 import surahs from '@/quran/data/surah-meta.json';
+import { retrievalWording, understandQuestion } from './illuminated-question';
 
 export const DETAILS_TITLE = 'تفاصيل القرآن';
 export const DETAILS_URL = `${import.meta.env.BASE_URL}data/quran-details/book.json`;
@@ -29,7 +30,7 @@ const fields: [RegExp, RegExp][] = [
   [/(اسماء|اسماوها)/, /أسماؤها/], [/(ايات|ايه)/, /عدد الآيات/],
 ];
 export function answerDetails(question: string, book: DetailsBook): IlluminatedAnswer | null {
-  const norm = normalizeArabic(question);
+  const norm = retrievalWording(understandQuestion(normalizeArabic(question)).search);
   // Verse explanation belongs to the tafsir path, never to this summary book.
   if (/(تفسير|فسر|اشرح|معني|شرح)/.test(norm) && /(ايه|الايات|قوله|قول الله)/.test(norm)) return null;
   if (/(حكم|يجوز|حرام|حلال|وضوء|صلاه|صيام)/.test(norm) && !/(موضوع|محاور|قصص)/.test(norm)) return null;
