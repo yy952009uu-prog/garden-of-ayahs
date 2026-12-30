@@ -1,0 +1,33 @@
+{
+  "source": "https://github.com/ght24984-alt/garden-of-ayahs.git",
+  "capabilities": [
+    {
+      "capability": "code and bundled Quran content, routes, assets, Android and worker source",
+      "source": "GitHub main",
+      "outcome": "preserve",
+      "status": "imported; preview HTTP 200",
+      "next_action": null
+    },
+    {
+      "capability": "database, auth identities and records",
+      "source": "no application call sites or schema detected; empty generated types only",
+      "outcome": "not applicable",
+      "status": "not required",
+      "next_action": null
+    },
+    {
+      "capability": "external online content and native services",
+      "source": "src/quran, android, cloudflare-worker",
+      "outcome": "preserve",
+      "status": "not verified",
+      "next_action": "user will inspect; native deployment remains separate"
+    },
+    {
+      "capability": "verification",
+      "source": "user requested no additional checks",
+      "outcome": "minimal platform compile only",
+      "status": "platform compile OK; no tests or browser checks run",
+      "next_action": "user inspects application"
+    }
+  ]
+}

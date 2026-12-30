@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported application
+- Preserve the imported TanStack application under src/quran and its route wrappers; the original Quran content and UI are the source of truth.
+- Keep Android and Cloudflare worker source alongside the web application to retain the imported project capabilities.
